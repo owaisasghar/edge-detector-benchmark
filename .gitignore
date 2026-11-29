@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.trt_cache/
+models/
+data/
+*.onnx
+*.engine
+*.plan
+*.hef
+*.pth

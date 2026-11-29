@@ -1,0 +1,5 @@
+# Only needed on the machine that exports the ONNX
+rfdetr>=1.9,<2
+huggingface_hub>=0.24
+onnxsim>=0.4
+onnxconverter-common>=1.14
