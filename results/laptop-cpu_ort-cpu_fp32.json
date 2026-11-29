@@ -1,0 +1,46 @@
+{
+  "label": "RF-DETR-S",
+  "device": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+  "backend": "ort-cpu",
+  "precision": "fp32",
+  "batch": 1,
+  "model_file": "rfdetr_small_aerial.onnx",
+  "latency": {
+    "n": 100,
+    "mean_ms": 100.715,
+    "p50_ms": 101.052,
+    "p90_ms": 105.568,
+    "p95_ms": 106.576,
+    "p99_ms": 108.386,
+    "min_ms": 92.049,
+    "max_ms": 108.536,
+    "std_ms": 3.622,
+    "fps": 9.93
+  },
+  "power": null,
+  "accuracy": null,
+  "env": {
+    "timestamp_utc": "2026-11-29T11:50:06+00:00",
+    "python": "3.13.12",
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "onnxruntime": "1.31.0",
+    "ort_providers_available": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "ort_providers_used": [
+      "CPUExecutionProvider"
+    ],
+    "input_shapes": {
+      "input": [
+        1,
+        3,
+        512,
+        512
+      ]
+    }
+  }
+}

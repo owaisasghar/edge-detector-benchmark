@@ -15,7 +15,9 @@ Batch 1, input 512 × 512 (the model's native resolution). Latency is inference 
 [Method](#method)). mAP@50 is on the held-out test split from the model card (3,083 images).
 
 <!-- results:start -->
-_No measurements yet._
+| Device | Runtime | Precision | p50 latency (ms) | p95 latency (ms) | FPS | Power (W) | Energy (mJ/frame) | mAP@50 (%) |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| AMD Ryzen 7 8845HS w/ Radeon 780M Graphics | ort-cpu | fp32 | 101.05 | 106.58 | 9.9 | – | – | – |
 <!-- results:end -->
 
 ## Questions this answers

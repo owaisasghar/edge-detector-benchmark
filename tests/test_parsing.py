@@ -36,6 +36,15 @@ def test_tegrastats_rails():
     assert parse_tegrastats_line(nano) is None  # documented limitation, see docs/DEVICES.md
 
 
+def test_cpu_name():
+    from edgebench.env import cpu_name
+
+    x86 = "processor\t: 0\ncpu family\t: 25\nmodel\t\t: 117\nmodel name\t: AMD Ryzen 7 8845HS w/ Radeon 780M Graphics\n"
+    pi5 = "processor\t: 0\nBogoMIPS\t: 108.00\n\nRevision\t: d04170\nModel\t\t: Raspberry Pi 5 Model B Rev 1.0\n"
+    assert cpu_name(x86) == "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+    assert cpu_name(pi5) == "Raspberry Pi 5 Model B Rev 1.0"
+
+
 def test_summarize():
     s = summarize([10.0] * 99 + [20.0])
     assert s["p50_ms"] == 10.0

@@ -13,8 +13,9 @@ run() {  # backend precision model
     --out "results/${slug}_$1_$2.json" || echo "!! $1 $2 failed (see message above)"
 }
 
+# CPU reference run: the device name comes from /proc/cpuinfo (e.g. "AMD Ryzen 7 8845HS ...").
 python -m edgebench.latency --model "$model" --backend ort-cpu --label "RF-DETR-S" \
-  --device "$device (CPU)" --iters 50 --out "results/${slug}-cpu_ort-cpu_fp32.json" || true
+  --iters 50 --out "results/${slug}-cpu_ort-cpu_fp32.json" || true
 run ort-cuda fp32 "$model"
 [ -f "$fp16" ] && run ort-cuda fp16 "$fp16"
 run ort-trt fp32 "$model"

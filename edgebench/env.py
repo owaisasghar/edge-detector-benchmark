@@ -15,14 +15,29 @@ def _run(cmd: list[str]) -> str | None:
         return None
 
 
-def cpu_name() -> str:
-    try:
-        with open("/proc/cpuinfo", encoding="utf-8") as f:
-            for line in f:
-                if line.lower().startswith(("model name", "hardware", "model\t")):
-                    return line.split(":", 1)[1].strip()
-    except OSError:
-        pass
+def cpu_name(cpuinfo_text: str | None = None) -> str:
+    """CPU name from /proc/cpuinfo.
+
+    x86 has "model name"; Raspberry Pi has "Model" (board name); other ARM boards may only have
+    "Hardware". The bare x86 "model" line is a number and is never used.
+    """
+    if cpuinfo_text is None:
+        try:
+            with open("/proc/cpuinfo", encoding="utf-8") as f:
+                cpuinfo_text = f.read()
+        except OSError:
+            cpuinfo_text = ""
+    fields: dict[str, str] = {}
+    for line in cpuinfo_text.splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            fields.setdefault(key.strip().lower(), value.strip())
+    for key in ("model name", "hardware"):
+        if fields.get(key):
+            return fields[key]
+    model = fields.get("model", "")
+    if model and not model.isdigit():
+        return model
     return platform.processor() or platform.machine()
 
 

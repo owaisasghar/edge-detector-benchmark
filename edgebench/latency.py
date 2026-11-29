@@ -92,6 +92,13 @@ def load_gpu_libs() -> None:
 def make_session(model: str, backend: str, precision: str, cache_dir: str = ".trt_cache"):
     if backend != "ort-cpu":
         load_gpu_libs()
+    if backend == "ort-trt":
+        try:
+            # The pip TensorRT package loads libnvinfer from its own folder on import, which makes
+            # it visible to ONNX Runtime's TensorRT provider (it must be TensorRT 10 for ORT 1.2x/1.3x).
+            import tensorrt  # noqa: F401
+        except ImportError:
+            pass
     import onnxruntime as ort
 
     so = ort.SessionOptions()
@@ -278,7 +285,7 @@ def main(argv: list[str] | None = None) -> dict:
 
     result = {
         "label": args.label,
-        "device": args.device or env.get("gpu") or env.get("cpu"),
+        "device": args.device or (env.get("cpu") if args.backend == "ort-cpu" else env.get("gpu") or env.get("cpu")),
         "backend": args.backend,
         "precision": args.precision,
         "batch": args.batch,

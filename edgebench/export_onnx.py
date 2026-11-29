@@ -59,7 +59,7 @@ def export_rfdetr(weights: Path, out_dir: Path, resolution: int | None, opset: i
     tmp = out_dir / "_rfdetr_export"
     tmp.mkdir(parents=True, exist_ok=True)
     # rfdetr writes inference_model.onnx into output_dir.
-    model.export(output_dir=str(tmp), opset_version=opset, simplify=True)
+    model.export(output_dir=str(tmp), opset_version=opset)
     produced = sorted(tmp.glob("*.onnx"))
     if not produced:
         raise SystemExit(f"rfdetr export produced no .onnx file in {tmp}")
@@ -76,8 +76,44 @@ def fp16_copy(src: Path) -> Path:
     model = onnx.load(str(src))
     # keep_io_types: inputs/outputs stay FP32 so the same pre/post-processing works.
     model16 = float16.convert_float_to_float16(model, keep_io_types=True)
+    # Converter bug: RF-DETR starts with Cast(input -> FLOAT). The converter drops that Cast as
+    # redundant and wires the FP32 graph input straight into the now-FP16 Conv. Put a
+    # Cast(-> FLOAT16) back between every FP32 graph input and its non-Cast consumers.
+    fixed = 0
+    for gin in model16.graph.input:
+        if gin.type.tensor_type.elem_type != onnx.TensorProto.FLOAT:
+            continue
+        consumers = [n for n in model16.graph.node if gin.name in n.input and n.op_type != "Cast"]
+        if not consumers:
+            continue
+        cast_out = f"{gin.name}_as_fp16"
+        cast = onnx.helper.make_node("Cast", [gin.name], [cast_out], name=f"{gin.name}_to_fp16",
+                                     to=onnx.TensorProto.FLOAT16)
+        for n in consumers:
+            for i, name in enumerate(n.input):
+                if name == gin.name:
+                    n.input[i] = cast_out
+        model16.graph.node.insert(0, cast)
+        fixed += 1
+    # Same bug inside the graph: the model's own Cast(-> FLOAT) nodes keep their FLOAT target while
+    # the converter already declared their outputs FLOAT16. Retarget them; leave alone the casts the
+    # converter inserted itself (graph outputs, blocked ops), which must stay FLOAT.
+    inserted = ("graph_input_cast", "graph_output_cast", "_input_cast", "_output_cast", "_cast_to_")
+    graph_outputs = {o.name for o in model16.graph.output}
+    for node in model16.graph.node:
+        if node.op_type != "Cast" or any(tag in node.name for tag in inserted):
+            continue
+        if any(o in graph_outputs for o in node.output):
+            continue
+        for attr in node.attribute:
+            if attr.name == "to" and attr.i == onnx.TensorProto.FLOAT:
+                attr.i = onnx.TensorProto.FLOAT16
+                fixed += 1
+    # Fail here, not at benchmark time, if any op still mixes FP32 and FP16.
+    onnx.shape_inference.infer_shapes(model16, check_type=True, strict_mode=True)
     dst = src.with_name(src.stem + "_fp16.onnx")
     onnx.save(model16, str(dst))
+    print(f"FP16 copy: inserted {fixed} input Cast node(s)")
     return dst
 
 
