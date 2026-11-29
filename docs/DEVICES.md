@@ -7,8 +7,10 @@ Copy them back to one machine and run `python -m edgebench.report --readme READM
 
 - ONNX Runtime GPU needs CUDA and cuDNN libraries that match its build. If they came with PyTorch
   (pip wheels), the harness imports torch first so ONNX Runtime can find them.
-- `ort-trt` also needs the TensorRT libraries: `pip install tensorrt-cu13` (or the CUDA 12 build
-  that matches your ONNX Runtime). Without them the run stops with
+- `ort-trt` also needs the TensorRT libraries, and the major version must match what ONNX Runtime
+  was built against (TensorRT 10 for ONNX Runtime 1.2x/1.3x): `pip install "tensorrt-cu13<11"`
+  (or the CUDA 12 build). TensorRT 11 fails with "libnvinfer.so.10: cannot open shared object
+  file". Without the libraries the run stops with
   "TensorrtExecutionProvider was requested but the session runs on ...", which is intended.
 - The first `ort-trt` run builds the engine (minutes); it is cached in `.trt_cache/`, and warm-up
   hides the build from the timings.
