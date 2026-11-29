@@ -12,8 +12,11 @@ Copy them back to one machine and run `python -m edgebench.report --readme READM
   "TensorrtExecutionProvider was requested but the session runs on ...", which is intended.
 - The first `ort-trt` run builds the engine (minutes); it is cached in `.trt_cache/`, and warm-up
   hides the build from the timings.
-- Plug the laptop in and use the same power profile for every run. `nvidia-smi` power covers the
-  GPU board only.
+- Plug the laptop in and switch to the performance power profile for every run
+  (`powerprofilesctl set performance`). On the "balanced" profile the same CPU run measured
+  101 ms and 144 ms an hour apart. `nvidia-smi` power covers the GPU board only.
+- After the laptop wakes from sleep the NVIDIA driver can fail with `CUDA failure 999` and an
+  `Xid ... Node Reboot Required` line in `journalctl -k`. Only a reboot fixes it.
 
 ## NVIDIA Jetson (Orin Nano / Orin NX / AGX Orin)
 
