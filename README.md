@@ -17,7 +17,13 @@ Batch 1, input 512 × 512 (the model's native resolution). Latency is inference 
 <!-- results:start -->
 | Device | Runtime | Precision | p50 latency (ms) | p95 latency (ms) | FPS | Power (W) | Energy (mJ/frame) | mAP@50 (%) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| AMD Ryzen 7 8845HS w/ Radeon 780M Graphics | ort-cpu | fp32 | 143.73 | 151.41 | 6.9 | – | – | – |
+| AMD Ryzen 7 8845HS w/ Radeon 780M Graphics | ort-cpu | fp32 | 123.61 | 126.75 | 8.1 | – | – | – |
+| RTX 4060 Laptop | ort-cuda | fp16 | 8.87 | 9.57 | 111.7 | 49.5 | 443.0 | – |
+| RTX 4060 Laptop | ort-cuda | fp32 | 12.27 | 12.62 | 81.3 | 47.4 | 583.6 | – |
+| RTX 4060 Laptop | ort-trt | fp16 | 3.33 | 3.48 | 298.2 | 48.5 | 162.5 | – |
+| RTX 4060 Laptop | ort-trt | fp32 | 9.68 | 9.94 | 103.3 | 48.8 | 472.8 | – |
+
+Power covers: GPU board only. Compare energy only between rows with the same scope.
 <!-- results:end -->
 
 ## Questions this answers
