@@ -6,8 +6,14 @@ training GPU? This repository measures my
 (RF-DETR Small, 91.8% mAP@50 in PyTorch) across runtimes, precisions and devices, with the same
 input, the same test set and scripts anyone can re-run.
 
-> **Status:** harness ready, measurements in progress. Every number in the table below is
-> produced by the scripts in this repository; rows appear only once they have been measured.
+> **Status:** latency and power measured on a laptop (RTX 4060 Laptop GPU, Ryzen 7 8845HS CPU).
+> Accuracy (mAP) per runtime and Jetson / Hailo rows are still to come. Every number in the table
+> is produced by the scripts in this repository; rows appear only once they have been measured.
+
+**Headline so far:** TensorRT FP16 runs the detector at **3.3 ms per frame (298 FPS)** on a laptop
+GPU, 3.7× faster than ONNX Runtime CUDA FP32 and with about 3.6× less GPU energy per frame. On one
+real drone image the FP32 and FP16 ONNX models find the same 14 vehicles as PyTorch (box IoU ≥ 0.98);
+the full-test-set mAP check is pending.
 
 ## Results
 
